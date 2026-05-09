@@ -19,10 +19,6 @@ monitoring:
   interval: 15s
 
 # Enable a sidecar postgres database
-database:
-  enabled: true
-  engine: postgres
-  version: "16"
 
 resources:
   limits:
