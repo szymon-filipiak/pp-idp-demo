@@ -1,0 +1,9 @@
+# devbox
+.devbox/
+devbox.lock
+
+# kind
+kubeconfig
+
+# OS
+.DS_Store

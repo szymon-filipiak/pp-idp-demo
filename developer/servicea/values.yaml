@@ -1,0 +1,19 @@
+# Service A - Simple nginx frontend
+# Minimal config: just deploy the app with defaults
+
+replicaCount: 2
+
+image:
+  repository: nginx
+  tag: "1.27"
+
+service:
+  port: 80
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi

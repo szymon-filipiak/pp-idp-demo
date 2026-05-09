@@ -1,0 +1,43 @@
+# ApplicationSet: auto-discovers services under developer/*/
+# Each subdirectory with a values.yaml becomes an ArgoCD Application
+# deploying the standard-app chart from platform/charts/standard-app/
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: developer-services
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/szymon-filipiak/pp-idp-demo.git
+        revision: main
+        directories:
+          - path: developer/*
+  template:
+    metadata:
+      name: "{{.path.basename}}"
+      namespace: argocd
+      labels:
+        app.kubernetes.io/managed-by: applicationset
+        idp/service: "{{.path.basename}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/szymon-filipiak/pp-idp-demo.git
+        targetRevision: main
+        path: platform/charts/standard-app
+        helm:
+          valueFiles:
+            - ../../../developer/{{.path.basename}}/values.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.path.basename}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true

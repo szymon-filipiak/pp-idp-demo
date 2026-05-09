@@ -1,0 +1,6 @@
+apiVersion: v2
+name: standard-app
+description: IDP standard application chart - deploy any service with a simple values.yaml
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

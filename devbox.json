@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/main/.schema/devbox.schema.json",
+  "packages": [
+    "colima@latest",
+    "docker-client@latest",
+    "kind@latest",
+    "kubectl@latest",
+    "kubernetes-helm@latest",
+    "argocd@latest"
+  ],
+  "shell": {
+    "init_hook": [
+      "echo '-------------------------------------------'",
+      "echo ' IDP Demo Environment'",
+      "echo ' Run: make up    - bootstrap everything'",
+      "echo ' Run: make down  - teardown everything'",
+      "echo ' Run: make help  - show all targets'",
+      "echo '-------------------------------------------'"
+    ]
+  }
+}

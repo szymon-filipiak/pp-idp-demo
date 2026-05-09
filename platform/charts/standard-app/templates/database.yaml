@@ -1,0 +1,63 @@
+{{- if .Values.database.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "standard-app.fullname" . }}-db
+  labels:
+    {{- include "standard-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "standard-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: database
+  template:
+    metadata:
+      labels:
+        {{- include "standard-app.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: database
+    spec:
+      containers:
+        - name: db
+          image: {{ include "standard-app.databaseImage" . }}
+          ports:
+            - name: db
+              containerPort: {{ include "standard-app.databasePort" . }}
+              protocol: TCP
+          {{- if eq .Values.database.engine "postgres" }}
+          env:
+            - name: POSTGRES_USER
+              value: app
+            - name: POSTGRES_PASSWORD
+              value: app
+            - name: POSTGRES_DB
+              value: app
+          {{- end }}
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "standard-app.fullname" . }}-db
+  labels:
+    {{- include "standard-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ include "standard-app.databasePort" . }}
+      targetPort: db
+      protocol: TCP
+      name: db
+  selector:
+    {{- include "standard-app.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+{{- end }}

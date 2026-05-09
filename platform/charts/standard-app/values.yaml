@@ -1,0 +1,90 @@
+# ──────────────────────────────────────────────
+# Standard App - Default Values
+# ──────────────────────────────────────────────
+# Developers: override these in developer/<service>/values.yaml
+
+# -- Number of application replicas
+replicaCount: 1
+
+image:
+  # -- Container image repository
+  repository: nginx
+  # -- Container image tag
+  tag: "1.27"
+  # -- Image pull policy
+  pullPolicy: IfNotPresent
+
+# -- Override the full name of resources
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # -- Create a ServiceAccount
+  create: true
+  # -- Annotations for the ServiceAccount
+  annotations: {}
+
+service:
+  # -- Service type (ClusterIP, NodePort, LoadBalancer)
+  type: ClusterIP
+  # -- Service port
+  port: 80
+  # -- Container port (defaults to service.port if not set)
+  containerPort: ""
+
+ingress:
+  # -- Enable ingress resource
+  enabled: false
+  # -- Ingress class name
+  className: ""
+  # -- Ingress annotations
+  annotations: {}
+  # -- Ingress hostname
+  host: ""
+  # -- Ingress path
+  path: /
+  # -- Ingress path type
+  pathType: Prefix
+
+# -- Environment variables for the application container
+env: []
+  # - name: MY_VAR
+  #   value: "my-value"
+
+# -- Resource requests and limits
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# -- Additional labels applied to all resources
+extraLabels: {}
+
+# ──────────────────────────────────────────────
+# Optional features (platform-provided)
+# ──────────────────────────────────────────────
+
+monitoring:
+  # -- Enable monitoring (creates ServiceMonitor)
+  enabled: false
+  # -- Metrics endpoint path
+  path: /metrics
+  # -- Metrics port
+  port: 9090
+  # -- Scrape interval
+  interval: 30s
+
+database:
+  # -- Enable a sidecar database (mock for demo purposes)
+  enabled: false
+  # -- Database engine: postgres or redis
+  engine: postgres
+  # -- Database version (image tag)
+  version: "16"
+  # -- Database port (auto-set based on engine if empty)
+  port: ""
+  # -- Database storage size
+  storageSize: 1Gi

@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "standard-app.fullname" . }}
+  labels:
+    {{- include "standard-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "standard-app.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "standard-app.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "standard-app.serviceAccountName" . }}
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ include "standard-app.containerPort" . }}
+              protocol: TCP
+          {{- if or .Values.env .Values.database.enabled }}
+          env:
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- if .Values.database.enabled }}
+            {{- if eq .Values.database.engine "postgres" }}
+            - name: DATABASE_HOST
+              value: {{ include "standard-app.fullname" . }}-db
+            - name: DATABASE_PORT
+              value: {{ include "standard-app.databasePort" . | quote }}
+            - name: DATABASE_URL
+              value: "postgresql://app:app@{{ include "standard-app.fullname" . }}-db:{{ include "standard-app.databasePort" . }}/app"
+            {{- else if eq .Values.database.engine "redis" }}
+            - name: REDIS_HOST
+              value: {{ include "standard-app.fullname" . }}-db
+            - name: REDIS_PORT
+              value: {{ include "standard-app.databasePort" . | quote }}
+            - name: REDIS_URL
+              value: "redis://{{ include "standard-app.fullname" . }}-db:{{ include "standard-app.databasePort" . }}"
+            {{- end }}
+            {{- end }}
+          {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
